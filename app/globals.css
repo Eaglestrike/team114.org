@@ -29,9 +29,16 @@ body {
 
 /* Gear texture over every bg-slate-900 surface.
    bg-slate-900 only sets background-color, so this layers cleanly on top of it
-   and content still paints above both. Declared after @tailwind utilities to win. */
+   and content still paints above both. Declared after @tailwind utilities to win.
+
+   background-attachment: fixed is what keeps neighbouring sections in phase. By
+   default each element paints its own tile grid from its own top-left corner, so
+   two stacked or nested slate-900 blocks come out offset by whatever the spacing
+   between them happens to be. Anchored to the viewport, every one of them paints
+   the same grid and the pattern runs straight across the joins. */
 .bg-slate-900 {
 	background-image: url('/gear-pattern.svg');
 	background-repeat: repeat;
 	background-size: 215px 215px;
+	background-attachment: fixed;
 }
