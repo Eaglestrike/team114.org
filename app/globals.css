@@ -26,3 +26,12 @@ body {
 		text-wrap: balance;
 	}
 }
+
+/* Gear texture over every bg-slate-900 surface.
+   bg-slate-900 only sets background-color, so this layers cleanly on top of it
+   and content still paints above both. Declared after @tailwind utilities to win. */
+.bg-slate-900 {
+	background-image: url('/gear-pattern.svg');
+	background-repeat: repeat;
+	background-size: 210px 210px;
+}
