@@ -119,7 +119,7 @@ export default function HistoryPage() {
                                 {season.robots.map((robot) => (
                                     <div
                                         key={robot.name}
-                                        className="w-full md:w-[calc(50%-1rem)] bg-slate-900 rounded-xl overflow-hidden shadow-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-sky-900/20 hover:shadow-xl"
+                                        className="w-full md:w-[calc(50%-1rem)] bg-slate-900 rounded-xl overflow-hidden shadow-lg transition-all duration-300 hover:scale-[1.02] hover:shadow-sky-900/20 hover:shadow-xl"
                                     >
                                         <div className="relative aspect-square bg-slate-950">
                                             {robot.image && (
