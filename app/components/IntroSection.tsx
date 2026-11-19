@@ -3,8 +3,11 @@ import { foughtKnight } from '../fonts';
 import Stats from '@/app/components/Stats';
 
 export default function IntroSection() {
+	// Opaque on purpose. bg-blue-500/70 composites to exactly this colour over the
+	// slate-900 page, but leaving it translucent let that page's gear texture show
+	// through, and the gears should only sit on the dark navy.
 	return (
-		<main className={'bg-blue-500/70 py-16 md:py-24 pb-10 text-white'}>
+		<main className={'bg-[#2e61b9] py-16 md:py-24 pb-10 text-white'}>
 			<div className={'flex flex-col items-center w-full'}>
 				<Image src={'/eagle.png'} alt={'Eagle'} width={300} height={300} />
 				<div className={'inline-flex flex-col'}>
