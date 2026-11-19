@@ -22,9 +22,12 @@ export default function Nav() {
 		};
 	}, [lastScrollY]);
 
+	// No background on the wrapper below on purpose. framer-motion writes a transform
+	// there, which makes it its own containing block and would put a slate-900 gear
+	// tile out of phase with the page behind it. The nav paints the strip anyway.
 	return (
 		<motion.div
-			className={'w-full fixed bg-slate-900 z-40 border-b-2'}
+			className={'w-full fixed z-40 border-b-2'}
 			animate={{ y }}
 			transition={{ ease: 'easeOut', duration: 0.7 }}
 		>
