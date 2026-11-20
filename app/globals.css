@@ -39,6 +39,6 @@ body {
 .bg-slate-900 {
 	background-image: url('/gear-pattern.svg');
 	background-repeat: repeat;
-	background-size: 215px 215px;
+	background-size: 240px 240px;
 	background-attachment: fixed;
 }
