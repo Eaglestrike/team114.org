@@ -24,13 +24,13 @@ export default function Nav() {
 
 	return (
 		<motion.div
-			className={'w-full fixed bg-slate-900 z-40 border-b-2'}
+			className={'w-full fixed bg-slate-900 z-40'}
 			animate={{ y }}
 			transition={{ ease: 'easeOut', duration: 0.7 }}
 		>
 			<nav
 				className={
-					'flex flex-row grow justify-center gap-x-3 px-3 py-4 bg-slate-800 bg-opacity-95 border-slate-400 ' +
+					'flex flex-row grow justify-center gap-x-3 px-3 pt-4 pb-[18px] bg-slate-800 bg-opacity-95 ' +
 					'uppercase text-white text-xs sm:text-base font-semibold sm:justify-end sm:gap-x-5 sm:px-4'
 				}
 			>
