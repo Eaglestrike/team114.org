@@ -1,24 +1,43 @@
 #!/usr/bin/env python3
-"""Generate public/gear-pattern.svg, the tiling texture behind every slate surface.
+"""Generate the tiling textures behind every slate surface.
 
 Run:  python3 scripts/gen-gear-pattern.py
 
-The tile is a scatter of machined shapes (gear, hex nut, bolt, washer, screw
-head, chain link) drawn as thin outlines. Every shape is also drawn at the
-eight neighbouring tile offsets, so anything crossing an edge continues
-correctly on the opposite edge and the tile repeats without a seam.
+Two textures come out of this, both painted by .bg-slate-900 in globals.css.
+The layer table below is the single source of truth for sizes, counts, seeds
+and opacity; don't repeat those numbers here or they drift.
 
-Keep TILE in sync with background-size in app/globals.css.
+Why two, and why those sizes. A single tile repeats on a visible grid, and one
+big shape sitting at the same relative spot every N pixels reads as a lattice.
+So each tile is large (a screen holds barely one repeat) and the motifs inside
+it are scattered by a seeded sampler rather than placed by hand. Layering the
+two then pushes the combined repeat out to lcm(907, 643) = 583,201px, which no
+one will ever see the end of.
+
+Both sizes are prime. If you change one, keep them coprime, or the combined
+field snaps back to a short repeat. Keep them in sync with background-size in
+app/globals.css.
+
+The scatter is deterministic: same SEED, same layout. Change SEED to re-roll
+the arrangement, or MOTIFS to change the mix and weighting.
 """
 
 import math
 import pathlib
+import random
 
-TILE = 240.0
 STROKE = 2.6
 OPACITY = 0.09
 FILLET_TIP = 1.8
 FILLET_ROOT = 5.5
+
+LAYERS = [
+    # (file, tile size, motif count, seed, opacity)
+    ("gear-pattern.svg", 907, 30, 114, 0.09),
+    # Sparser and a hair dimmer, so where it crosses the first layer the
+    # overlap reads as depth rather than two shapes colliding.
+    ("gear-pattern-b.svg", 643, 10, 2026, 0.072),
+]
 
 
 # ---------------------------------------------------------------- helpers
@@ -83,7 +102,9 @@ def rounded_path(pts, radii, closed=True, eps=0.01):
 
 
 # ------------------------------------------------------------------ shapes
-# Each shape returns a list of SVG child elements given a centre offset.
+# Each shape takes (cx, cy, R, **opts) and returns SVG child elements.
+# `extent` is the fraction of R the drawing reaches, used for spacing and for
+# culling copies that fall entirely outside the tile.
 
 def gear(cx, cy, R, teeth=8, phase=0.0, body=0.78, wtip=0.16, wroot=0.30):
     r = R * body
@@ -114,17 +135,17 @@ def hexnut(cx, cy, R, hole=0.45):
     return els
 
 
-def washer(cx, cy, R):
+def washer(cx, cy, R, inner=0.52):
     els = [f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{R:.2f}" />']
-    els.append(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{R * 0.52:.2f}" />')
+    els.append(f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{R * inner:.2f}" />')
     return els
 
 
-def screwhead(cx, cy, R):
+def screwhead(cx, cy, R, slot=0.0):
     els = [f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{R:.2f}" />']
     k = R * 0.55
-    els.append(f'<path d="M {cx - k:.2f} {cy - k:.2f} L {cx + k:.2f} {cy + k:.2f}" />')
-    els.append(f'<path d="M {cx + k:.2f} {cy - k:.2f} L {cx - k:.2f} {cy + k:.2f}" />')
+    dx, dy = math.cos(slot) * k, math.sin(slot) * k
+    els.append(f'<path d="M {cx - dx:.2f} {cy - dy:.2f} L {cx + dx:.2f} {cy + dy:.2f}" />')
     return els
 
 
@@ -136,7 +157,6 @@ def chainlink(cx, cy, R, angle=0.0):
     c2 = (cx + math.cos(angle) * half, cy + math.sin(angle) * half)
     els = [f'<circle cx="{c1[0]:.2f}" cy="{c1[1]:.2f}" r="{ra:.2f}" />',
            f'<circle cx="{c2[0]:.2f}" cy="{c2[1]:.2f}" r="{ra:.2f}" />']
-    # tangent rails
     nx, ny = -math.sin(angle), math.cos(angle)
     for s in (-1, 1):
         ax = c1[0] + nx * ra * s
@@ -150,21 +170,19 @@ def chainlink(cx, cy, R, angle=0.0):
 def bolt(cx, cy, R, angle=0.0):
     """Hex head with a shank, seen from the side."""
     ca, sa = math.cos(angle), math.sin(angle)
-    hx, hy = R * 0.62, R * 0.52   # half length of head along axis, half width
+    hx, hy = R * 0.62, R * 0.52
 
     def to_world(u, v):
         return (cx + u * ca - v * sa, cy + u * sa + v * ca)
 
     head = [to_world(-hx, -hy), to_world(hx, -hy), to_world(hx, hy), to_world(-hx, hy)]
     els = [f'<path d="{rounded_path(head, [R * 0.14] * 4)}" />']
-    # shank
     L = R * 1.55
     sw = R * 0.22
     p1, p2 = to_world(hx, -sw), to_world(hx + L, -sw)
     p3, p4 = to_world(hx + L, sw), to_world(hx, sw)
     els.append(f'<path d="M {p1[0]:.2f} {p1[1]:.2f} L {p2[0]:.2f} {p2[1]:.2f} '
                f'L {p3[0]:.2f} {p3[1]:.2f} L {p4[0]:.2f} {p4[1]:.2f}" />')
-    # threads
     for i in range(2):
         u = hx + L * (0.45 + 0.28 * i)
         a, b = to_world(u, -sw), to_world(u + R * 0.10, sw)
@@ -172,53 +190,148 @@ def bolt(cx, cy, R, angle=0.0):
     return els
 
 
-def sprocket(cx, cy, R):
+def sprocket(cx, cy, R, slots=4):
     """Ring with slot cut-outs, read as a pulley wheel."""
     els = [f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{R:.2f}" />',
            f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{R * 0.62:.2f}" />']
-    for i in range(4):
-        th = math.pi / 4 + i * math.pi / 2
+    for i in range(slots):
+        th = math.pi / slots + i * 2 * math.pi / slots
         a = (cx + math.cos(th) * R * 0.62, cy + math.sin(th) * R * 0.62)
         b = (cx + math.cos(th) * R, cy + math.sin(th) * R)
         els.append(f'<path d="M {a[0]:.2f} {a[1]:.2f} L {b[0]:.2f} {b[1]:.2f}" />')
     return els
 
 
-# ------------------------------------------------------------------ layout
+# ------------------------------------------------------------------ motifs
+# (draw, extent, weight, radius range as a fraction of the tile)
+# Weights steer the mix: a few big gears, more of the small hardware.
 
-# Positions are tuned so no two shapes touch, including across tile edges, where
-# a shape near the right or bottom edge sits ~TILE from one near the left or top.
-MOTIFS = [
-    (0.240, 0.230, lambda x, y: gear(x, y, TILE * 0.185, teeth=8, phase=0.10)),
-    (0.700, 0.400, lambda x, y: gear(x, y, TILE * 0.085, teeth=6, phase=0.40)),
-    (0.930, 0.070, lambda x, y: hexnut(x, y, TILE * 0.072)),
-    (0.470, 0.760, lambda x, y: washer(x, y, TILE * 0.064)),
-    (0.810, 0.830, lambda x, y: chainlink(x, y, TILE * 0.068, angle=0.70)),
-    (0.130, 0.880, lambda x, y: bolt(x, y, TILE * 0.070, angle=0.62)),
+def draw_gear(rng, big):
+    teeth = rng.choice([7, 8, 9, 10]) if big else rng.choice([6, 7, 8])
+    phase = rng.uniform(0, 2 * math.pi)
+    def fn(x, y, R):
+        return gear(x, y, R, teeth=teeth, phase=phase)
+    return fn
+
+
+def motif_gear_big(rng):
+    return (draw_gear(rng, True), 1.00, 1.0, (0.050, 0.062))
+
+
+def motif_gear_small(rng):
+    return (draw_gear(rng, False), 1.00, 2.0, (0.032, 0.043))
+
+
+def motif_hexnut(rng):
+    return (lambda x, y, R: hexnut(x, y, R), 1.00, 1.6, (0.032, 0.045))
+
+
+def motif_washer(rng):
+    return (lambda x, y, R: washer(x, y, R), 1.00, 1.2, (0.026, 0.036))
+
+
+def motif_chainlink(rng):
+    angle = rng.uniform(0, math.pi)
+    return (lambda x, y, R: chainlink(x, y, R, angle=angle), 1.40, 1.2, (0.028, 0.038))
+
+
+def motif_bolt(rng):
+    angle = rng.uniform(0, 2 * math.pi)
+    return (lambda x, y, R: bolt(x, y, R, angle=angle), 2.35, 1.1, (0.024, 0.032))
+
+
+def motif_screwhead(rng):
+    slot = rng.uniform(0, math.pi)
+    return (lambda x, y, R: screwhead(x, y, R, slot=slot), 1.00, 0.7, (0.028, 0.038))
+
+
+MOTIF_SOURCES = [
+    motif_gear_big,
+    motif_gear_small,
+    motif_hexnut,
+    motif_washer,
+    motif_chainlink,
+    motif_bolt,
+    motif_screwhead,
 ]
 
 
-def build():
+# ------------------------------------------------------------------ scatter
+
+def torus_dx(a, b, T):
+    d = abs(a - b)
+    return min(d, T - d)
+
+
+def scatter(T, count, seed, gap_frac=0.030):
+    """Place motifs on the tile as a torus so edge spacing holds across the seam.
+
+    Best-candidate sampling: for each slot try a batch of random points and take
+    the one furthest from everything already placed. Deterministic for a seed.
+    """
+    rng = random.Random(seed)
+    gap = gap_frac * T
+    weights = [src(rng)[2] for src in MOTIF_SOURCES]
+    placed = []  # (x, y, extent, fn, R)
+
+    attempts = 0
+    while len(placed) < count and attempts < count * 200:
+        attempts += 1
+        src = rng.choices(MOTIF_SOURCES, weights=weights, k=1)[0]
+        fn, extent_mult, _w, rrange = src(rng)
+        R = rng.uniform(*rrange) * T
+        e = extent_mult * R
+
+        best = None
+        for _ in range(60):
+            x, y = rng.uniform(0, T), rng.uniform(0, T)
+            slack = 1e9
+            for px, py, pe, _f, _r in placed:
+                d = math.hypot(torus_dx(x, px, T), torus_dx(y, py, T))
+                slack = min(slack, d - (e + pe) - gap)
+            if best is None or slack > best[2]:
+                best = (x, y, slack, fn, R, e)
+        if best[2] < 0:
+            continue
+
+        # A shape must also clear its own wrapped copy, which best-candidate
+        # sampling does not naturally guard against for large shapes.
+        x, y, _s, fn, R, e = best
+        if 2 * e + gap > T:
+            continue
+        placed.append((x, y, e, fn, R))
+
+    return placed
+
+
+def build(T, count, seed, opacity=OPACITY):
+    placed = scatter(T, count, seed)
     body = []
-    for fx, fy, fn in MOTIFS:
-        cx, cy = fx * TILE, fy * TILE
-        # Draw at every neighbouring tile offset so edge-crossing shapes wrap.
-        for ox in (-TILE, 0.0, TILE):
-            for oy in (-TILE, 0.0, TILE):
-                body.extend(fn(cx + ox, cy + oy))
+    for (x, y, e, fn, R) in placed:
+        for ox in (-T, 0.0, T):
+            for oy in (-T, 0.0, T):
+                # Skip copies that cannot reach into the tile.
+                if x + ox + e < 0 or x + ox - e > T:
+                    continue
+                if y + oy + e < 0 or y + oy - e > T:
+                    continue
+                body.extend(fn(x + ox, y + oy, R))
 
     return (
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{TILE:g}" height="{TILE:g}" '
-        f'viewBox="0 0 {TILE:g} {TILE:g}">\n'
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{T:g}" height="{T:g}" '
+        f'viewBox="0 0 {T:g} {T:g}">\n'
         f'  <!-- Generated by scripts/gen-gear-pattern.py. Edit that, not this file. -->\n'
-        f'  <g fill="none" stroke="#fff" stroke-opacity="{OPACITY:g}" '
+        f'  <g fill="none" stroke="#fff" stroke-opacity="{opacity:g}" '
         f'stroke-width="{STROKE:g}" stroke-linejoin="round" stroke-linecap="round">\n'
         + "".join(f"    {el}\n" for el in body)
         + "  </g>\n</svg>\n"
-    )
+    ), len(placed)
 
 
 if __name__ == "__main__":
-    out = pathlib.Path(__file__).resolve().parent.parent / "public" / "gear-pattern.svg"
-    out.write_text(build())
-    print(f"wrote {out} ({out.stat().st_size} bytes, tile {TILE:g}px)")
+    root = pathlib.Path(__file__).resolve().parent.parent / "public"
+    for name, tile, count, seed, opacity in LAYERS:
+        svg, n = build(tile, count, seed, opacity)
+        out = root / name
+        out.write_text(svg)
+        print(f"wrote {out} ({out.stat().st_size:,} bytes, tile {tile}px, {n} motifs)")

@@ -27,9 +27,16 @@ body {
 	}
 }
 
-/* Gear texture over every bg-slate-900 surface.
-   bg-slate-900 only sets background-color, so this layers cleanly on top of it
-   and content still paints above both. Declared after @tailwind utilities to win.
+/* Hardware texture over every bg-slate-900 surface.
+   bg-slate-900 only sets background-color, so these layers paint cleanly on top
+   of it and content still paints above all of them. Declared after
+   @tailwind utilities to win.
+
+   Two tiles, 907px and 643px. Both prime and both large enough that a screen
+   holds barely one repeat, and coprime, so the combined field only repeats
+   after lcm(907, 643) = 583201px. Change a size and keep the two coprime, or
+   the field snaps back to a short visible grid. Both sizes live in
+   scripts/gen-gear-pattern.py; regenerate with that script after editing.
 
    background-attachment: fixed is what keeps neighbouring sections in phase. By
    default each element paints its own tile grid from its own top-left corner, so
@@ -37,8 +44,8 @@ body {
    between them happens to be. Anchored to the viewport, every one of them paints
    the same grid and the pattern runs straight across the joins. */
 .bg-slate-900 {
-	background-image: url('/gear-pattern.svg');
-	background-repeat: repeat;
-	background-size: 240px 240px;
-	background-attachment: fixed;
+	background-image: url('/gear-pattern.svg'), url('/gear-pattern-b.svg');
+	background-repeat: repeat, repeat;
+	background-size: 907px 907px, 643px 643px;
+	background-attachment: fixed, fixed;
 }
