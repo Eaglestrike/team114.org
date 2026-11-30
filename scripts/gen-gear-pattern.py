@@ -3,41 +3,49 @@
 
 Run:  python3 scripts/gen-gear-pattern.py
 
-Two textures come out of this, both painted by .bg-slate-900 in globals.css.
-The layer table below is the single source of truth for sizes, counts, seeds
-and opacity; don't repeat those numbers here or they drift.
+One texture comes out of this, painted by .bg-slate-900 in globals.css. The
+constants below are the single source of truth for size, count and seed;
+don't repeat those numbers here or they drift.
 
-Why two, and why those sizes. A single tile repeats on a visible grid, and one
-big shape sitting at the same relative spot every N pixels reads as a lattice.
-So each tile is large (a screen holds barely one repeat) and the motifs inside
-it are scattered by a seeded sampler rather than placed by hand. Layering the
-two then pushes the combined repeat out to lcm(907, 643) = 583,201px, which no
-one will ever see the end of.
+Why one layer, and why that size. A small tile repeats on a visible grid, and
+one shape sitting at the same relative spot every N pixels reads as a lattice.
+So the tile is large (a screen holds barely one repeat) and the motifs inside
+it are scattered by a seeded sampler rather than placed by hand.
 
-Both sizes are prime. If you change one, keep them coprime, or the combined
-field snaps back to a short repeat. Keep them in sync with background-size in
-app/globals.css.
+The strokes are fully opaque, so any two motifs that touch read as a mistake
+rather than as depth. That is why there is one layer and not two: two
+independently placed layers can always cross, and the sampler can only enforce
+clearance within the set it places. `scatter` therefore guarantees a minimum
+gap between every pair (measured across the tile edges, so the guarantee holds
+at the seam too), and `build` re-checks it before writing anything.
+
+Keep the tile size in sync with background-size in app/globals.css.
 
 The scatter is deterministic: same SEED, same layout. Change SEED to re-roll
-the arrangement, or MOTIFS to change the mix and weighting.
+the arrangement, or MOTIF_SOURCES to change the mix and weighting.
 """
 
 import math
 import pathlib
 import random
 
+TILE = 907
+COUNT = 30
+SEED = 114
+
 STROKE = 2.6
-OPACITY = 0.09
+# Fully opaque. The lines are thin enough to sit quietly on the slate at full
+# strength, and a solid line crossing another solid line reads as a defect, so
+# the clearance gap below is not optional.
+OPACITY = 1.0
 FILLET_TIP = 1.8
 FILLET_ROOT = 5.5
 
-LAYERS = [
-    # (file, tile size, motif count, seed, opacity)
-    ("gear-pattern.svg", 907, 30, 114, 0.09),
-    # Sparser and a hair dimmer, so where it crosses the first layer the
-    # overlap reads as depth rather than two shapes colliding.
-    ("gear-pattern-b.svg", 643, 10, 2026, 0.072),
-]
+# Minimum empty space between the outer edges of any two motifs, as a fraction
+# of the tile. Doubled at very small tile sizes if it does not fit.
+GAP_FRAC = 0.030
+# Hard floor, in pixels anywhere in the final field.
+MIN_GAP_PX = 10.0
 
 
 # ---------------------------------------------------------------- helpers
@@ -215,34 +223,34 @@ def draw_gear(rng, big):
 
 
 def motif_gear_big(rng):
-    return (draw_gear(rng, True), 1.00, 1.0, (0.050, 0.062))
+    return (draw_gear(rng, True), 1.00, 1.0, (0.030, 0.037))
 
 
 def motif_gear_small(rng):
-    return (draw_gear(rng, False), 1.00, 2.0, (0.032, 0.043))
+    return (draw_gear(rng, False), 1.00, 2.0, (0.019, 0.026))
 
 
 def motif_hexnut(rng):
-    return (lambda x, y, R: hexnut(x, y, R), 1.00, 1.6, (0.032, 0.045))
+    return (lambda x, y, R: hexnut(x, y, R), 1.00, 1.6, (0.019, 0.027))
 
 
 def motif_washer(rng):
-    return (lambda x, y, R: washer(x, y, R), 1.00, 1.2, (0.026, 0.036))
+    return (lambda x, y, R: washer(x, y, R), 1.00, 1.2, (0.016, 0.022))
 
 
 def motif_chainlink(rng):
     angle = rng.uniform(0, math.pi)
-    return (lambda x, y, R: chainlink(x, y, R, angle=angle), 1.40, 1.2, (0.028, 0.038))
+    return (lambda x, y, R: chainlink(x, y, R, angle=angle), 1.40, 1.2, (0.017, 0.023))
 
 
 def motif_bolt(rng):
     angle = rng.uniform(0, 2 * math.pi)
-    return (lambda x, y, R: bolt(x, y, R, angle=angle), 2.35, 1.1, (0.024, 0.032))
+    return (lambda x, y, R: bolt(x, y, R, angle=angle), 2.35, 1.1, (0.014, 0.019))
 
 
 def motif_screwhead(rng):
     slot = rng.uniform(0, math.pi)
-    return (lambda x, y, R: screwhead(x, y, R, slot=slot), 1.00, 0.7, (0.028, 0.038))
+    return (lambda x, y, R: screwhead(x, y, R, slot=slot), 1.00, 0.7, (0.017, 0.023))
 
 
 MOTIF_SOURCES = [
@@ -263,51 +271,88 @@ def torus_dx(a, b, T):
     return min(d, T - d)
 
 
-def scatter(T, count, seed, gap_frac=0.030):
+def ink_radius(e):
+    """Radius including half the stroke, which is the extent that actually inks."""
+    return e + STROKE / 2.0
+
+
+def tile_gap(T):
+    """Clear space required between any two motifs on a tile of size T."""
+    return max(GAP_FRAC * T, MIN_GAP_PX)
+
+
+def scatter(T, count, seed):
     """Place motifs on the tile as a torus so edge spacing holds across the seam.
 
     Best-candidate sampling: for each slot try a batch of random points and take
     the one furthest from everything already placed. Deterministic for a seed.
+
+    Every pair of motifs keeps at least `tile_gap(T)` of clear space between its
+    stroke edges, measured on the torus, so the guarantee also holds where the
+    tile meets its own copy.
     """
     rng = random.Random(seed)
-    gap = gap_frac * T
     weights = [src(rng)[2] for src in MOTIF_SOURCES]
-    placed = []  # (x, y, extent, fn, R)
+    gap = tile_gap(T)
+    placed = []  # (x, y, ink radius, fn, R)
+
+    def clearance(x, y, r):
+        slack = 1e9
+        for px, py, pr, _f, _r in placed:
+            d = math.hypot(torus_dx(x, px, T), torus_dx(y, py, T))
+            slack = min(slack, d - r - pr - gap)
+        return slack
 
     attempts = 0
-    while len(placed) < count and attempts < count * 200:
+    while len(placed) < count and attempts < count * 400:
         attempts += 1
         src = rng.choices(MOTIF_SOURCES, weights=weights, k=1)[0]
         fn, extent_mult, _w, rrange = src(rng)
         R = rng.uniform(*rrange) * T
-        e = extent_mult * R
+        r = ink_radius(extent_mult * R)
+
+        # A motif must clear its own wrapped copy too, or it collides with
+        # itself across the seam.
+        if 2 * r + gap > T:
+            continue
 
         best = None
-        for _ in range(60):
+        for _ in range(80):
             x, y = rng.uniform(0, T), rng.uniform(0, T)
-            slack = 1e9
-            for px, py, pe, _f, _r in placed:
-                d = math.hypot(torus_dx(x, px, T), torus_dx(y, py, T))
-                slack = min(slack, d - (e + pe) - gap)
+            slack = clearance(x, y, r)
             if best is None or slack > best[2]:
-                best = (x, y, slack, fn, R, e)
+                best = (x, y, slack, fn, R)
         if best[2] < 0:
             continue
 
-        # A shape must also clear its own wrapped copy, which best-candidate
-        # sampling does not naturally guard against for large shapes.
-        x, y, _s, fn, R, e = best
-        if 2 * e + gap > T:
-            continue
-        placed.append((x, y, e, fn, R))
+        x, y, _s, fn, R = best
+        placed.append((x, y, r, fn, R))
 
+    if len(placed) < count:
+        print(f"  (tile {T}: fit {len(placed)} of {count} motifs at gap {gap:.1f}px)")
     return placed
 
 
-def build(T, count, seed, opacity=OPACITY):
+def build(T, count, seed, out_name):
     placed = scatter(T, count, seed)
+    gap = tile_gap(T)
+
+    # Re-check every final pair, including across the seam. This is the claim
+    # that matters: nothing inks over anything else. Fail loudly rather than
+    # ship a tile with a crossing.
+    for i in range(len(placed)):
+        for j in range(i + 1, len(placed)):
+            ax, ay, ar, _f, _r = placed[i]
+            bx, by, br, _g, _s = placed[j]
+            d = math.hypot(torus_dx(ax, bx, T), torus_dx(ay, by, T))
+            if d - ar - br < gap - 1e-6:
+                raise SystemExit(
+                    f"{out_name}: motifs {i} and {j} overlap or crowd "
+                    f"({d - ar - br:.2f}px clear, need {gap:.2f}px)")
+
     body = []
-    for (x, y, e, fn, R) in placed:
+    for (x, y, r, fn, R) in placed:
+        e = r - STROKE / 2.0
         for ox in (-T, 0.0, T):
             for oy in (-T, 0.0, T):
                 # Skip copies that cannot reach into the tile.
@@ -321,7 +366,7 @@ def build(T, count, seed, opacity=OPACITY):
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{T:g}" height="{T:g}" '
         f'viewBox="0 0 {T:g} {T:g}">\n'
         f'  <!-- Generated by scripts/gen-gear-pattern.py. Edit that, not this file. -->\n'
-        f'  <g fill="none" stroke="#fff" stroke-opacity="{opacity:g}" '
+        f'  <g fill="none" stroke="#fff" stroke-opacity="{OPACITY:g}" '
         f'stroke-width="{STROKE:g}" stroke-linejoin="round" stroke-linecap="round">\n'
         + "".join(f"    {el}\n" for el in body)
         + "  </g>\n</svg>\n"
@@ -330,8 +375,15 @@ def build(T, count, seed, opacity=OPACITY):
 
 if __name__ == "__main__":
     root = pathlib.Path(__file__).resolve().parent.parent / "public"
-    for name, tile, count, seed, opacity in LAYERS:
-        svg, n = build(tile, count, seed, opacity)
-        out = root / name
-        out.write_text(svg)
-        print(f"wrote {out} ({out.stat().st_size:,} bytes, tile {tile}px, {n} motifs)")
+    # background-size has to name this tile, or the page quietly keeps painting
+    # the old size and every guarantee here is about the wrong field.
+    css = (root.parent / "app" / "globals.css").read_text()
+    if f"background-size: {TILE}px {TILE}px;" not in css:
+        raise SystemExit(
+            f"globals.css does not say `background-size: {TILE}px {TILE}px;`. "
+            f"The generator and the stylesheet disagree about the tile size.")
+
+    out = root / "gear-pattern.svg"
+    svg, n = build(TILE, COUNT, SEED, out.name)
+    out.write_text(svg)
+    print(f"wrote {out} ({out.stat().st_size:,} bytes, tile {TILE}px, {n} motifs)")
