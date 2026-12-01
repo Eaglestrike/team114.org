@@ -11,6 +11,7 @@ import type { getConfig as File_Layout_getConfig } from './pages/_layout';
 // prettier-ignore
 type Page =
 | { path: '/about'; render: 'static' }
+| { path: '/awards'; render: 'static' }
 | { path: '/history'; render: 'static' }
 | ({ path: '/' } & GetConfigResponse<typeof File_Index_getConfig>)
 | { path: '/sponsors'; render: 'static' };

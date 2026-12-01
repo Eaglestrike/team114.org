@@ -43,6 +43,9 @@ export default function Nav() {
 				<a href="/history" className={'hover:text-blue-300 hover:font-extrabold'}>
 					History
 				</a>
+				<a href="/awards" className={'hover:text-blue-300 hover:font-extrabold'}>
+					Awards
+				</a>
 				<a href="/sponsors" className={'hover:text-blue-300 hover:font-extrabold'}>
 					Sponsors
 				</a>
