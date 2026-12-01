@@ -27,22 +27,6 @@ body {
 	}
 }
 
-/* Hardware texture over every bg-slate-900 surface.
-   bg-slate-900 only sets background-color, so these layers paint cleanly on top
-   of it and content still paints above all of them. Declared after
-   @tailwind utilities to win.
-
-   One 907px tile, larger than a screen holds, so the repeat is not something
-   the eye can find. The motifs inside it are placed by a seeded sampler that
-   keeps every pair apart, so nothing inks across anything else. Size and seed
-   live in scripts/gen-gear-pattern.py; regenerate with that script after
-   editing and keep background-size here in sync.
-
-   background-attachment: fixed is what keeps neighbouring sections in phase. By
-   default each element paints its own tile grid from its own top-left corner, so
-   two stacked or nested slate-900 blocks come out offset by whatever the spacing
-   between them happens to be. Anchored to the viewport, every one of them paints
-   the same grid and the pattern runs straight across the joins. */
 .bg-slate-900 {
 	background-image: url('/gear-pattern.svg');
 	background-repeat: repeat;

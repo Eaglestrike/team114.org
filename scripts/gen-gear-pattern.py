@@ -1,29 +1,4 @@
 #!/usr/bin/env python3
-"""Generate the tiling textures behind every slate surface.
-
-Run:  python3 scripts/gen-gear-pattern.py
-
-One texture comes out of this, painted by .bg-slate-900 in globals.css. The
-constants below are the single source of truth for size, count and seed;
-don't repeat those numbers here or they drift.
-
-Why one layer, and why that size. A small tile repeats on a visible grid, and
-one shape sitting at the same relative spot every N pixels reads as a lattice.
-So the tile is large (a screen holds barely one repeat) and the motifs inside
-it are scattered by a seeded sampler rather than placed by hand.
-
-The strokes are fully opaque, so any two motifs that touch read as a mistake
-rather than as depth. That is why there is one layer and not two: two
-independently placed layers can always cross, and the sampler can only enforce
-clearance within the set it places. `scatter` therefore guarantees a minimum
-gap between every pair (measured across the tile edges, so the guarantee holds
-at the seam too), and `build` re-checks it before writing anything.
-
-Keep the tile size in sync with background-size in app/globals.css.
-
-The scatter is deterministic: same SEED, same layout. Change SEED to re-roll
-the arrangement, or MOTIF_SOURCES to change the mix and weighting.
-"""
 
 import math
 import pathlib
@@ -34,30 +9,14 @@ COUNT = 30
 SEED = 114
 
 STROKE = 2.6
-# Fully opaque, but not white. Pure white at full strength shouts on top of the
-# slate (contrast ratio against #111729 is about 19:1); a muted slate blue sits
-# in the same family as the surface and reads as a texture rather than as
-# content. Solid, not translucent: alpha over a dark background just looks
-# grey and washed out, and where two lines cross the overlap would show as a
-# brighter patch. Change the tint here, not the alpha.
-#
-# Bluer and dimmer than a plain slate: #6d84b0 keeps a 4.7:1 separation, which
-# is enough to read the hardware without the edge feeling sharp against the
-# surface. Hue 219, where the slate family sits. Going lighter washes the blue
-# out and going darker turns it to a grey outline.
 STROKE_COLOR = "#6d84b0"
 OPACITY = 1.0
 FILLET_TIP = 1.8
 FILLET_ROOT = 5.5
 
-# Minimum empty space between the outer edges of any two motifs, as a fraction
-# of the tile. Doubled at very small tile sizes if it does not fit.
 GAP_FRAC = 0.030
-# Hard floor, in pixels anywhere in the final field.
 MIN_GAP_PX = 10.0
 
-
-# ---------------------------------------------------------------- helpers
 
 def polar(r, theta):
     return (r * math.cos(theta), r * math.sin(theta))
@@ -69,7 +28,6 @@ def norm(v):
 
 
 def rounded_path(pts, radii, closed=True, eps=0.01):
-    """Closed polygon with each corner replaced by a tangent circular arc."""
     out = []
     n = len(pts)
     entries, exits = [], []
@@ -118,11 +76,6 @@ def rounded_path(pts, radii, closed=True, eps=0.01):
     return " ".join(out)
 
 
-# ------------------------------------------------------------------ shapes
-# Each shape takes (cx, cy, R, **opts) and returns SVG child elements.
-# `extent` is the fraction of R the drawing reaches, used for spacing and for
-# culling copies that fall entirely outside the tile.
-
 def gear(cx, cy, R, teeth=8, phase=0.0, body=0.78, wtip=0.16, wroot=0.30):
     r = R * body
     pts, radii = [], []
@@ -167,7 +120,6 @@ def screwhead(cx, cy, R, slot=0.0):
 
 
 def chainlink(cx, cy, R, angle=0.0):
-    """Two end circles joined by tangent rails, like an inline chain link."""
     half = R * 0.95
     ra = R * 0.42
     c1 = (cx - math.cos(angle) * half, cy - math.sin(angle) * half)
@@ -185,7 +137,6 @@ def chainlink(cx, cy, R, angle=0.0):
 
 
 def bolt(cx, cy, R, angle=0.0):
-    """Hex head with a shank, seen from the side."""
     ca, sa = math.cos(angle), math.sin(angle)
     hx, hy = R * 0.62, R * 0.52
 
@@ -208,7 +159,6 @@ def bolt(cx, cy, R, angle=0.0):
 
 
 def sprocket(cx, cy, R, slots=4):
-    """Ring with slot cut-outs, read as a pulley wheel."""
     els = [f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{R:.2f}" />',
            f'<circle cx="{cx:.2f}" cy="{cy:.2f}" r="{R * 0.62:.2f}" />']
     for i in range(slots):
@@ -218,10 +168,6 @@ def sprocket(cx, cy, R, slots=4):
         els.append(f'<path d="M {a[0]:.2f} {a[1]:.2f} L {b[0]:.2f} {b[1]:.2f}" />')
     return els
 
-
-# ------------------------------------------------------------------ motifs
-# (draw, extent, weight, radius range as a fraction of the tile)
-# Weights steer the mix: a few big gears, more of the small hardware.
 
 def draw_gear(rng, big):
     teeth = rng.choice([7, 8, 9, 10]) if big else rng.choice([6, 7, 8])
@@ -273,37 +219,24 @@ MOTIF_SOURCES = [
 ]
 
 
-# ------------------------------------------------------------------ scatter
-
 def torus_dx(a, b, T):
     d = abs(a - b)
     return min(d, T - d)
 
 
 def ink_radius(e):
-    """Radius including half the stroke, which is the extent that actually inks."""
     return e + STROKE / 2.0
 
 
 def tile_gap(T):
-    """Clear space required between any two motifs on a tile of size T."""
     return max(GAP_FRAC * T, MIN_GAP_PX)
 
 
 def scatter(T, count, seed):
-    """Place motifs on the tile as a torus so edge spacing holds across the seam.
-
-    Best-candidate sampling: for each slot try a batch of random points and take
-    the one furthest from everything already placed. Deterministic for a seed.
-
-    Every pair of motifs keeps at least `tile_gap(T)` of clear space between its
-    stroke edges, measured on the torus, so the guarantee also holds where the
-    tile meets its own copy.
-    """
     rng = random.Random(seed)
     weights = [src(rng)[2] for src in MOTIF_SOURCES]
     gap = tile_gap(T)
-    placed = []  # (x, y, ink radius, fn, R)
+    placed = []
 
     def clearance(x, y, r):
         slack = 1e9
@@ -320,8 +253,6 @@ def scatter(T, count, seed):
         R = rng.uniform(*rrange) * T
         r = ink_radius(extent_mult * R)
 
-        # A motif must clear its own wrapped copy too, or it collides with
-        # itself across the seam.
         if 2 * r + gap > T:
             continue
 
@@ -346,9 +277,6 @@ def build(T, count, seed, out_name):
     placed = scatter(T, count, seed)
     gap = tile_gap(T)
 
-    # Re-check every final pair, including across the seam. This is the claim
-    # that matters: nothing inks over anything else. Fail loudly rather than
-    # ship a tile with a crossing.
     for i in range(len(placed)):
         for j in range(i + 1, len(placed)):
             ax, ay, ar, _f, _r = placed[i]
@@ -364,7 +292,6 @@ def build(T, count, seed, out_name):
         e = r - STROKE / 2.0
         for ox in (-T, 0.0, T):
             for oy in (-T, 0.0, T):
-                # Skip copies that cannot reach into the tile.
                 if x + ox + e < 0 or x + ox - e > T:
                     continue
                 if y + oy + e < 0 or y + oy - e > T:
@@ -384,8 +311,6 @@ def build(T, count, seed, out_name):
 
 if __name__ == "__main__":
     root = pathlib.Path(__file__).resolve().parent.parent / "public"
-    # background-size has to name this tile, or the page quietly keeps painting
-    # the old size and every guarantee here is about the wrong field.
     css = (root.parent / "app" / "globals.css").read_text()
     if f"background-size: {TILE}px {TILE}px;" not in css:
         raise SystemExit(
