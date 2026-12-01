@@ -1,6 +1,4 @@
 'use client';
-import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 
 export default function AboutBlurb() {
@@ -8,12 +6,13 @@ export default function AboutBlurb() {
 		<section className={'flex-row py-10 container mx-auto'}>
 			<div className={'flex flex-col sm:flex-row h-96 gap-x-4 sm:gap-y-4'}>
 				<div className={'relative flex-1'}>
-					<Image
+					<img
 						src={'/team_114.jpg'}
 						alt={'team114'}
-						fill={true}
+						// fill={true}
+						className="absolute inset-0 w-full h-full"
 						style={{ objectFit: 'contain' }}
-						quality={100}
+						// quality={100}
 					/>
 				</div>
 
@@ -26,8 +25,8 @@ export default function AboutBlurb() {
 						duration: 0.4,
 						delay: 0,
 						ease: 'easeOut',
-						once: 'true',
 					}}
+					viewport={{once: true}}
 				>
 					<p className={'pt-7 mb-8 text-4xl font-bold text-left'}>About Us</p>
 					<p>

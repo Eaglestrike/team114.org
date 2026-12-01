@@ -1,14 +1,14 @@
-import Image from 'next/image';
-import { foughtKnight } from '../fonts';
-import Stats from '@/app/components/Stats';
+// import { foughtKnight } from '../fonts';
+
+import Stats from "./Stats";
 
 export default function IntroSection() {
 	return (
 		<main className={'bg-blue-500/70 py-16 md:py-24 pb-10 text-white'}>
 			<div className={'flex flex-col items-center w-full'}>
-				<Image src={'/eagle.png'} alt={'Eagle'} width={300} height={300} />
+				<img src={'/eagle.png'} alt={'Eagle'} width={300} height={300} />
 				<div className={'inline-flex flex-col'}>
-					<p className={`uppercase text-center mt-10 text-4xl sm:text-6xl lg:text-8xl 2xl:text-9xl ${foughtKnight.className}`}>EagleStrike</p>
+					<p className={`uppercase text-center mt-10 text-4xl sm:text-6xl lg:text-8xl 2xl:text-9xl font-['FoughtKnight']`}>EagleStrike</p>
 					<div className={'flex flex-row justify-center gap-x-3 mt-1'}>
 					<a className={''} href={'https://www.facebook.com/114eaglestrike'}>
 						<svg

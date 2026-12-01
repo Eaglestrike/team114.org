@@ -1,6 +1,3 @@
-import Image from "next/image"
-import Link from "next/link"
-
 export default function MeetTheRobot() {
     return (
         <section className="bg-slate-900 py-16 px-4 sm:px-6 lg:px-8 text-white">
@@ -14,10 +11,10 @@ export default function MeetTheRobot() {
 
                 <div className="relative aspect-video max-w-3xl mx-auto mb-16">
                         <div className="relative h-full w-full overflow-hidden rounded-3xl border-2 border-slate-700 transition-all duration-300 hover:border-blue-500 hover:shadow-xl hover:shadow-blue-900/20">
-                            <Image
+                            <img
                                 src="/inertia.png"
                                 alt="Inertia - Our 2026 Robot"
-                                fill
+                                // fill
                                 sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                                 className="object-contain"
                             />

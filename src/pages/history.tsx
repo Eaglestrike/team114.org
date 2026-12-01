@@ -1,7 +1,4 @@
 import React from "react";
-import Image from "next/image"
-
-import Link from "next/link";
 
 type Robot = {
     name: string;
@@ -32,13 +29,13 @@ const seasons: Season[] = [
                 highlights: (
                     <span>
                         #1 Rank at{' '}
-                        <Link href="https://www.thebluealliance.com/event/2024casf" className="text-blue-400 hover:text-blue-300 hover:underline">
+                        <a href="https://www.thebluealliance.com/event/2024casf" className="text-blue-400 hover:text-blue-300 hover:underline" target="_blank" rel="noopener noreferrer">
                             SFR
-                        </Link>{' '}
+                        </a>{' '}
                         &{' '}
-                        <Link href="https://www.thebluealliance.com/event/2024idbo" className="text-blue-400 hover:text-blue-300 hover:underline">
+                        <a href="https://www.thebluealliance.com/event/2024idbo" className="text-blue-400 hover:text-blue-300 hover:underline" target="_blank" rel="noopener noreferrer">
                             Idaho
-                        </Link>
+                        </a>
                     </span>
                 ),
             },
@@ -58,20 +55,20 @@ export default function HistoryPage() {
                     {seasons.map((season) => (
                         <section key={season.year} className="bg-slate-800 rounded-xl shadow-lg p-6 md:p-10">
                             <div className="flex flex-col items-center">
-                                <Image
+                                <img
                                     src={season.logo.src}
                                     alt={season.game}
                                     width={season.logo.width}
                                     height={season.logo.height}
                                     className="h-auto w-full max-w-2xl"
-                                    priority
+                                    // priority
                                 />
                                 <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
                                     <p className="text-white font-bold uppercase tracking-[0.15em] text-[10px] md:text-xs">{season.year} Season</p>
                                     {season.sponsor && (
                                         <>
                                             <span className="text-slate-500" aria-hidden>·</span>
-                                            <Image
+                                            <img
                                                 src={season.sponsor.src}
                                                 alt={season.sponsor.alt}
                                                 width={season.sponsor.width}
@@ -90,10 +87,10 @@ export default function HistoryPage() {
                                         className="w-full md:w-[calc(50%-1rem)] bg-slate-900 rounded-xl overflow-hidden shadow-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-sky-900/20 hover:shadow-xl"
                                     >
                                         <div className="relative aspect-square bg-slate-950">
-                                            <Image
+                                            <img
                                                 src={robot.image}
                                                 alt={`${robot.name} - our ${season.year} robot`}
-                                                fill
+                                                // fill
                                                 sizes="(max-width: 768px) 100vw, 50vw"
                                                 className="object-contain"
                                             />

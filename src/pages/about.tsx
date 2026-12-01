@@ -1,9 +1,5 @@
-import TextMove from '@/app/components/TextMove';
-import Pardon from '@/app/components/Pardon';
-import Meet from '@/app/components/Meet';
-import Tilt from '@/app/components/Tilt';
-import Image from "next/image";
-import React from "react";
+import Meet from "../components/Meet";
+import Tilt from "../components/Tilt";
 
 export default function AboutPage() {
 	return (
@@ -37,13 +33,13 @@ export default function AboutPage() {
 
 						{/* Image on Right */}
 						<div className="w-3/4 relative">
-							<Image
+							<img
 								src="/team_pics/Z62_9717.jpg"
 								alt="vir"
 								width={1600}
 								height={2400}
 								className="w-full h-auto object-cover rounded-xl"
-								quality={80}
+								// quality={80}
 							/>
 						</div>
 					</div>
@@ -67,13 +63,13 @@ export default function AboutPage() {
 
 						{/* Image on Right */}
 						<div className="w-3/4 relative">
-							<Image
+							<img
 								src="/team_pics/driveteam.jpg"
 								alt="driveteam"
 								width={1600}
 								height={2400}
 								className="w-full h-auto object-cover rounded-xl"
-								quality={80}
+								// quality={80}
 							/>
 						</div>
 					</div>
@@ -93,13 +89,13 @@ export default function AboutPage() {
 
 						{/* Image on Rights */}
 						<div className="w-3/4 relative">
-							<Image
+							<img
 								src="/team_pics/Z62_9413 (1).jpg"
 								alt="gangsigns"
 								width={1600}
 								height={2400}
 								className="w-full h-auto object-cover rounded-xl"
-								quality={80}
+								// quality={80}
 							/>
 						</div>
 					</div>

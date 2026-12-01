@@ -1,7 +1,6 @@
 "use client"
-import Image from "next/image"
-import Link from "next/link"
-import { bronzeSponsors, goldSponsors, silverSponsors } from "@/app/data/sponsorsData"
+import {Link} from "waku"
+import { bronzeSponsors, goldSponsors, silverSponsors } from "../data/sponsorsData"
 
 // Tiers from the Eaglestrike Sponsorship Package (public/eaglestrike_sponsorship_package.pdf)
 const tiers = [
@@ -73,7 +72,7 @@ function SponsorCard({
     }
 
     return (
-        <Link
+        <a
             href={sponsor.website || "#"}
             target="_blank"
             rel="noopener noreferrer"
@@ -84,15 +83,15 @@ function SponsorCard({
       `}
         >
             <div className="relative w-full h-full">
-                <Image
+                <img
                     src={`/sponsors/${sponsor.logo}`}
                     alt={`${sponsor.name} logo`}
-                    fill
+                    className="absolute inset-0 w-full h-full object-contain p-2" 
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-contain p-2"
+                    //className="object-contain p-2"
                 />
             </div>
-        </Link>
+        </a>
     )
 }
 

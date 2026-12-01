@@ -1,7 +1,6 @@
 "use client"
-import Image from "next/image"
-import HoverImage from "@/app/components/HoverImage"
-import { leads, captains, mentors } from "@/app/data/leads"
+import HoverImage from "../components/HoverImage"
+import { leads, captains, mentors } from  "../data/leads"
 
 export default function Meet() {
     return (

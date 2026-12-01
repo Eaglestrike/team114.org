@@ -1,5 +1,3 @@
-import Link from "next/link"
-
 export default function Footer() {
 	return (
 		<footer className="bg-slate-900 border-t border-slate-800 text-white">
@@ -112,9 +110,9 @@ function FooterLink({ href, children }: {
 }) {
 	return (
 		<li>
-			<Link href={href} className="text-gray-300 hover:text-blue-400 transition-colors flex items-center">
+			<a href={href} className="text-gray-300 hover:text-blue-400 transition-colors flex items-center">
 				{children}
-			</Link>
+			</a>
 		</li>
 	)
 }
