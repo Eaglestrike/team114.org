@@ -24,7 +24,7 @@ export default function Nav() {
 
 	return (
 		<motion.div
-			className={'w-full fixed bg-slate-900 z-40'}
+			className={'w-full fixed z-40'}
 			animate={{ y }}
 			transition={{ ease: 'easeOut', duration: 0.7 }}
 		>

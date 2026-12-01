@@ -119,9 +119,9 @@ export default function HistoryPage() {
                                 {season.robots.map((robot) => (
                                     <div
                                         key={robot.name}
-                                        className="w-full md:w-[calc(50%-1rem)] bg-slate-900 rounded-xl overflow-hidden shadow-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-sky-900/20 hover:shadow-xl"
+                                        className="group w-full md:w-[calc(50%-1rem)] bg-slate-900 rounded-xl overflow-hidden shadow-lg transition-shadow duration-300 hover:shadow-sky-900/20 hover:shadow-xl"
                                     >
-                                        <div className="relative aspect-square bg-slate-950">
+                                        <div className="relative aspect-square overflow-hidden bg-slate-950">
                                             {robot.image && (
                                             <div className={`absolute inset-x-0 bottom-0 ${robot.imageInsetTop ? 'top-8 md:top-10' : 'top-0'}`}>
                                                 <Image
@@ -129,7 +129,7 @@ export default function HistoryPage() {
                                                     alt={`${robot.name} - our ${season.year} robot`}
                                                     fill
                                                     sizes="(max-width: 768px) 100vw, 50vw"
-                                                    className="object-contain"
+                                                    className="object-contain transition-transform duration-300 group-hover:scale-[1.03]"
                                                 />
                                             </div>
                                             )}

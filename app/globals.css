@@ -26,3 +26,10 @@ body {
 		text-wrap: balance;
 	}
 }
+
+.bg-slate-900 {
+	background-image: url('/gear-pattern.svg');
+	background-repeat: repeat;
+	background-size: 907px 907px;
+	background-attachment: fixed;
+}
