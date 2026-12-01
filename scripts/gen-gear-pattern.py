@@ -40,7 +40,12 @@ STROKE = 2.6
 # content. Solid, not translucent: alpha over a dark background just looks
 # grey and washed out, and where two lines cross the overlap would show as a
 # brighter patch. Change the tint here, not the alpha.
-STROKE_COLOR = "#8a9bb5"  # slate between Tailwind's slate-400 and slate-500
+#
+# Bluer and dimmer than a plain slate: #6d84b0 keeps a 4.7:1 separation, which
+# is enough to read the hardware without the edge feeling sharp against the
+# surface. Hue 219, where the slate family sits. Going lighter washes the blue
+# out and going darker turns it to a grey outline.
+STROKE_COLOR = "#6d84b0"
 OPACITY = 1.0
 FILLET_TIP = 1.8
 FILLET_ROOT = 5.5
