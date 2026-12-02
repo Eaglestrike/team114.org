@@ -1,35 +1,42 @@
 {
-  "name": "fs-router-cloudflare",
+  "name": "team114.org",
   "version": "0.1.0",
   "type": "module",
   "private": true,
   "scripts": {
-    "cf-typegen": "wrangler types",
     "dev": "waku dev",
     "build": "waku build",
     "start": "wrangler dev",
-    "typegen": "waku router typegen"
+    "typegen": "waku router typegen",
+    "deploy": "npm run build && wrangler deploy",
+    "preview": "NODE_ENV=production npm run build && wrangler dev",
+    "cf-typegen": "wrangler types"
   },
   "dependencies": {
     "framer-motion": "^14.14.0",
-    "hono": "^4.13.17",
+    "hono": "^4.13.23",
     "react": "~19.3.1",
     "react-dom": "~19.3.1",
     "react-server-dom-webpack": "~19.3.1",
     "waku": "1.0.0-rc.5"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^1.70.1",
-    "@rolldown/plugin-babel": "^0.2.4",
-    "@tailwindcss/vite": "4.3.3",
-    "@types/node": "^26.6.3",
-    "@types/react": "^19.3.0",
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@rolldown/plugin-babel": "^0.3.2",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "@vitejs/plugin-react": "^6.1.1",
+    "@vitejs/plugin-react": "^6.3.0",
     "babel-plugin-react-compiler": "^1.0.0",
-    "miniflare": "5.20260925.0-alpha",
-    "tailwindcss": "^4.3.3",
+    "miniflare": "^4.20260730.0",
+    "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "wrangler": "^4.165.0"
+    "wrangler": "^4.170.0"
+  },
+  "allowScripts": {
+    "workerd": true,
+    "esbuild": true,
+    "fsevents": true
   }
 }
