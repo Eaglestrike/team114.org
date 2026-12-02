@@ -1,6 +1,5 @@
 "use client"
-import {Link} from "waku"
-import { bronzeSponsors, goldSponsors, silverSponsors } from "../data/sponsorsData"
+import { bronzeSponsors, goldSponsors, silverSponsors } from "../data/sponsorsData";
 
 // Tiers from the Eaglestrike Sponsorship Package (public/eaglestrike_sponsorship_package.pdf)
 const tiers = [
@@ -77,7 +76,7 @@ function SponsorCard({
             target="_blank"
             rel="noopener noreferrer"
             className={`
-        relative ${sizeClasses[size]} bg-white rounded-xl flex items-center justify-center p-4 
+        relative ${sizeClasses[size]} bg-white rounded-xl flex items-center justify-center p-4
         border-2 transition-all duration-300 shadow-md
         ${tierStyles[tier].border} ${tierStyles[tier].scale} ${tierStyles[tier].bgHover}
       `}
@@ -86,7 +85,7 @@ function SponsorCard({
                 <img
                     src={`/sponsors/${sponsor.logo}`}
                     alt={`${sponsor.name} logo`}
-                    className="absolute inset-0 w-full h-full object-contain p-2" 
+                    className="absolute inset-0 w-full h-full object-contain p-2"
                     sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                     //className="object-contain p-2"
                 />
@@ -102,7 +101,7 @@ export default function SponsorsPage() {
                 <div className="mb-12">
                     <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-8">Our Sponsors</h1>
 
-                    <div className="rounded-xl p-6 md:p-8 shadow-xl mb-12 bg-gradient-to-br from-blue-400 to-blue-500">
+                    <div className="rounded-xl p-6 md:p-8 shadow-xl mb-12 bg-linear-to-br from-blue-400 to-blue-500">
                         <h2 className="text-2xl md:text-3xl text-white text-center font-medium mb-4">
                             Team 114 would not be possible without the generous support of our sponsors.
                         </h2>
@@ -137,4 +136,3 @@ export default function SponsorsPage() {
         </div>
     )
 }
-
