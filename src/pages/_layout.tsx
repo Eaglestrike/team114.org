@@ -9,7 +9,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const data = await getData();
 
   return (
-    
+
     <div>
       <meta name="description" content={data.description} />
       <link rel="icon" type="image/png" href={data.icon} />

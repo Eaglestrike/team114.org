@@ -1,9 +1,3 @@
-interface person {
-	image: string;
-	role: string;
-	name: string;
-}
-
 const captains = [
 	{ image_default: '/team_pics/leads/alan_normal.jpg', image_hover: '/team_pics/leads/alan_114.jpg', name: 'Alan Chen', zoom: 1.05, y: 60 },
 	{ image_default: '/team_pics/leads/rayhan_normal.jpg', image_hover: '/team_pics/leads/rayhan_114.jpg', name: 'Rayhan Merchant', zoom: 1.05, y: 70 },
@@ -32,4 +26,4 @@ const mentors = [
 	{ image_default: '/team_pics/mentors/mrshine_normal.jpg', image_hover: '/team_pics/mentors/mrshine_silly.jpg', name: 'Kelsey Ayers', description: "Works at Standford Hospital as a physician's associate<br>Chaperone since 2025", zoomHover: 1.3, yHover: 3 }
 ]
 
-export { captains, leads, mentors};
+export { captains, leads, mentors };

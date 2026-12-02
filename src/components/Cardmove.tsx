@@ -1,8 +1,6 @@
 "use client"
-import React from "react";
-
-import { RefObject, useEffect, useRef, useState} from "react"
-import {frame, useSpring, motion, interpolate} from "framer-motion";
+import { frame, motion } from "framer-motion";
+import { RefObject, useEffect, useRef, useState } from "react";
 
 function useFollowPointer(ref: RefObject<HTMLDivElement | null>) {
     const [x, setX] = useState(0)
