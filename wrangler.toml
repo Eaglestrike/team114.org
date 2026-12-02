@@ -1,0 +1,30 @@
+#:schema node_modules/wrangler/config-schema.json
+
+name = "waku-project"
+main = "./src/waku.server"
+compatibility_flags = ["nodejs_als"]
+compatibility_date = "2026-12-01"
+no_bundle = true
+
+[observability]
+enabled = true
+
+[observability.logs]
+enabled = true
+head_sampling_rate = 1
+invocation_logs = true
+persist = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.01
+persist = true
+
+[assets]
+binding = "ASSETS"
+directory = "./dist/public"
+html_handling = "drop-trailing-slash"
+
+[[rules]]
+type = "ESModule"
+globs = ["**/*.js", "**/*.mjs"]
