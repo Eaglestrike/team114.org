@@ -1,5 +1,3 @@
-// import { foughtKnight } from '../fonts';
-
 import Stats from "./Stats";
 
 export default function IntroSection() {
