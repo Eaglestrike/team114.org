@@ -9,3 +9,10 @@
 body {
   font-family: 'Space Grotesk', sans-serif;
 }
+
+.bg-slate-900 {
+  background-image: url('/gear-pattern.svg');
+  background-repeat: repeat;
+  background-size: 907px 907px;
+  background-attachment: fixed;
+}

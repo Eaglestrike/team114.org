@@ -4,9 +4,9 @@ import Tilt from "../components/Tilt";
 export default function AboutPage() {
 	return (
 		<div className={'bg-slate-900'}>
-			<div className="flex bg-slate-900 flex-col py-20">
-				<div className={"bg-slate-800 border border-white rounded-xl mx-20 py-12 px-2 sm:px-6 md:px-10"}>
-					<text className={"text-left text-white text-2xl sm:text-4xl md:text-8xl text-bold"}>About Us</text>
+			<div className="flex bg-slate-900 flex-col pb-24 pt-16">
+				<div className={"bg-slate-800 rounded-xl mx-20 pb-12 pt-8 px-2 sm:px-6 md:px-10"}>
+					<h1 className={"text-left text-white text-2xl sm:text-4xl md:text-8xl text-bold"}>About Us</h1>
 					<p className={"text-left text-white text-xl mt-8"}>Team 114, also known as Eaglestrike, is the
 						official robotics team of Los Altos High School. Founded in 1997, Eaglestrike was one of the first
 						teams to be part of the FIRST Robotics Competition (FRC) series, joining in 1997. </p>
@@ -21,7 +21,7 @@ export default function AboutPage() {
 						<div className="w-1/4 relative z-10 -mr-20">
 							<Tilt>
 								<div
-									className="text-white font-light aspect-square flex flex-col items-center justify-center border border-white rounded-md p-10 bg-black/50 backdrop-blur-md gap-y-3">
+									className="text-white font-light aspect-square flex flex-col items-center justify-center rounded-md p-10 bg-black/50 backdrop-blur-md gap-y-3">
 									<p className="font-bold text-4xl text-left md:text-3xl sm:text-xl">Students Lead</p>
 									<p className="text-left md:text-base sm:text-sm">
 										With minimal adult intervention, students make their own choices from kickoff to
@@ -49,7 +49,7 @@ export default function AboutPage() {
 						<div className="max-h-1/3 w-1/4 relative z-10 -ml-20">
 							<Tilt>
 								<div
-									className="text-white font-light aspect-square flex flex-col justify-center border border-white rounded-md p-10 bg-black/50 backdrop-blur-md gap-y-3">
+									className="text-white font-light aspect-square flex flex-col justify-center rounded-md p-10 bg-black/50 backdrop-blur-md gap-y-3">
 									<p className="font-bold text-left text-4xl md:text-3xl sm:text-xl">Students
 										Learn</p>
 									<p className="text-left md:text-base sm:text-sm">
@@ -79,7 +79,7 @@ export default function AboutPage() {
 						<div className="max-h-1/3 w-1/4 relative z-10 -mr-20">
 							<Tilt>
 								<div
-									className="text-white font-light aspect-square flex flex-col items-center justify-center border border-white rounded-md p-10 bg-black/50 backdrop-blur-md gap-y-3">
+									className="text-white font-light aspect-square flex flex-col items-center justify-center rounded-md p-10 bg-black/50 backdrop-blur-md gap-y-3">
 									<h3 className="font-bold text-6xl md:text-5xl sm:text-xl text-left">Students</h3>
 									<h3 className="font-bold text-8xl md:text-6xl sm:text-2xl text-left">Thrive</h3>
 

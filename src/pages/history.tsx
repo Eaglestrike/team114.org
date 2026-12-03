@@ -3,6 +3,7 @@ import React from "react";
 type Robot = {
     name: string;
     image?: string;
+    imageInsetTop?: boolean;
     highlights?: React.ReactNode;
 };
 
@@ -29,7 +30,7 @@ const seasons: Season[] = [
                 highlights: (
                     <span>
                         Finalist at{' '}
-                        <a href="https://www.thebluealliance.com/team/114/2026" className="text-blue-400 hover:text-blue-300 hover:underline">
+                        <a href="https://www.thebluealliance.com/team/114/2026" className="text-blue-400 hover:text-blue-300 hover:underline" target="_blank" rel="noopener noreferrer">
                             SF District
                         </a>{' '}
                         · 2× Autonomous Award
@@ -44,8 +45,7 @@ const seasons: Season[] = [
         logo: { src: '/reefscape_wordmark.png', width: 1400, height: 302 },
         sponsor: { src: '/reefscape_haas.png', width: 845, height: 143, alt: 'Presented by Haas' },
         robots: [
-            // TODO: add Theseus's photo, e.g. image: '/theseus.png'
-            { name: 'Theseus', image: '/theseus.webp' },
+            { name: 'Theseus', image: '/theseus.webp', imageInsetTop: true },
         ],
     },
     {
@@ -76,7 +76,7 @@ const seasons: Season[] = [
 
 export default function HistoryPage() {
     return (
-        <div className="bg-slate-900 min-h-screen py-16 px-4 md:px-8">
+        <div className="bg-slate-900 min-h-screen py-24 px-4 md:px-8">
             <div className="max-w-6xl mx-auto">
                 <h1 className="text-white text-4xl md:text-5xl lg:text-6xl font-bold mb-16 border-b border-slate-700 pb-6">
                     History
@@ -115,17 +115,19 @@ export default function HistoryPage() {
                                 {season.robots.map((robot) => (
                                     <div
                                         key={robot.name}
-                                        className="w-full md:w-[calc(50%-1rem)] bg-slate-900 rounded-xl overflow-hidden shadow-lg transform transition-all duration-300 hover:scale-[1.02] hover:shadow-sky-900/20 hover:shadow-xl"
+                                        className="group w-full md:w-[calc(50%-1rem)] bg-slate-900 rounded-xl overflow-hidden shadow-lg transition-shadow duration-300 hover:shadow-sky-900/20 hover:shadow-xl"
                                     >
-                                        <div className="relative aspect-square bg-slate-950">
+                                        <div className="relative aspect-square overflow-hidden bg-slate-950">
                                             {robot.image && (
-                                            <img
-                                                src={robot.image}
-                                                alt={`${robot.name} - our ${season.year} robot`}
-                                                // fill
-                                                sizes="(max-width: 768px) 100vw, 50vw"
-                                                className="object-contain w-full h-full"
-                                            />
+                                            <div className={`absolute inset-x-0 bottom-0 ${robot.imageInsetTop ? 'top-8 md:top-10' : 'top-0'}`}>
+                                                <img
+                                                    src={robot.image}
+                                                    alt={`${robot.name} - our ${season.year} robot`}
+                                                    // fill
+                                                    sizes="(max-width: 768px) 100vw, 50vw"
+                                                    className="object-contain w-full h-full transition-transform duration-300 group-hover:scale-[1.03]"
+                                                />
+                                            </div>
                                             )}
                                         </div>
                                         <div className="p-5 text-center">
